@@ -2,7 +2,7 @@
 
 This repository contains a clean PyTorch implementation of **Gated Attention** as described in:
 
-> Qiu, Z., Wang, Z., Zheng, B., et al. (2025). *Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free*. arXiv:2505.06708.
+> Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free (https://arxiv.org/abs/2505.06708).
 
 ## What is Gated Attention?
 
@@ -145,108 +145,3 @@ gate_scores = sigmoid(gate_logits)
 gated_output = attn_output * gate_scores
 ```
 
-**Benefits:**
-- Non-linear transformation (cannot merge with W_o)
-- Sparse gates (mean ~0.1-0.2)
-- Query-dependent filtering
-- ~50% activation reduction
-
-## Example Output
-
-### Example 1: Gate Mechanism
-
-```
-STANDARD ATTENTION OUTPUT (Token 2):
-  Mean activation: 0.1842
-  Max activation: 0.4521
-
-GATED ATTENTION OUTPUT (Token 2):
-  Gate scores: [0.612, 0.189, 0.701, 0.423]
-  Gate mean: 0.481
-  Mean activation: 0.0886
-  Max activation: 0.2871
-
-Activation reduction: 51.9%
-```
-
-### Example 2: Attention Sink
-
-```
-Standard Attention:
-  Attention to BOS: 42.3%  ← Attention Sink!
-
-Gated Attention:
-  Attention to BOS: 4.7%   ← Eliminated!
-
-Gate Statistics:
-  Mean: 0.116
-  Sparsity (% < 0.1): 58.3%
-```
-
-## Technical Deep Dive
-
-For detailed explanations, see [docs/gated_attention_technical_blog.md](docs/gated_attention_technical_blog.md), which covers:
-
-1. **Low-Rank Bottleneck**: Why V·W_o limits expressiveness
-2. **Attention Sink**: Why models dump attention on BOS
-3. **Non-Linearity**: How gating breaks rank limitation
-4. **Query-Dependency**: Input-adaptive subspace selection
-5. **Numerical Examples**: Step-by-step walkthroughs
-
-## Architecture Comparison
-
-| Feature | Standard Attention | Gated Attention |
-|---------|-------------------|-----------------|
-| Parameters per head | 3 × d_model × d_k | 4 × d_model × d_k (+33%) |
-| Effective rank | ≤ d_k (64) | Much higher (non-linear) |
-| Attention sink | Yes (~40-50% to BOS) | No (~5% to BOS) |
-| Mean activation | High | ~50% lower |
-| Training stability | Moderate | High |
-| Computation overhead | Baseline | +2% (1 matmul + sigmoid) |
-
-## Performance Characteristics
-
-**Computational Cost:**
-- Added parameters: ~1-2% of total model
-- Added computation: 1 matrix multiply + sigmoid per head
-- Wall-time overhead: < 2%
-
-**Benefits:**
-- Higher expressiveness through non-linearity
-- Better long-context understanding (no sink)
-- Training stability (lower activations)
-- Can use higher learning rates
-
-## Citation
-
-If you use this implementation, please cite:
-
-```bibtex
-@article{qiu2025gated,
-  title={Gated Attention for Large Language Models: Non-linearity, Sparsity, and Attention-Sink-Free},
-  author={Qiu, Zitai and Wang, Zhentao and Zheng, Boya and others},
-  journal={arXiv preprint arXiv:2505.06708},
-  year={2025}
-}
-```
-
-## License
-
-This implementation is provided for educational purposes.
-
-## Related Work
-
-- **Attention is All You Need** (Vaswani et al., 2017): Original transformer architecture
-- **Efficient Streaming Language Models with Attention Sinks** (Xiao et al., 2023): Identified the attention sink phenomenon
-
-## Contributing
-
-This is an educational implementation. For production use cases, consider:
-- Flash attention integration for efficiency
-- Mixed-precision training optimizations
-- Layer normalization placement
-- Positional encoding compatibility
-
-## Contact
-
-For questions about the implementation, refer to the technical blog in `docs/`.
